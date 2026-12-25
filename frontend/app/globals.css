@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 10%;
+    --card-foreground: 210 40% 98%;
+    --primary: 160 84% 45%;
+    --primary-foreground: 222 47% 7%;
+    --muted: 217 33% 15%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 20%;
+    --input: 217 33% 20%;
+    --ring: 160 84% 45%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* RainbowButton gradient animation (magic-ui). */
+@keyframes rainbow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+.rainbow-button {
+  background: linear-gradient(
+    90deg,
+    #ff0080,
+    #ff8a00,
+    #ffea00,
+    #00ff85,
+    #00a9ff,
+    #7b2fff,
+    #ff0080
+  );
+  background-size: 300% 100%;
+  animation: rainbow 6s ease infinite;
+}
+.rainbow-button-active {
+  background: linear-gradient(90deg, #7b2fff, #ff0080, #7b2fff);
+  background-size: 200% 100%;
+  animation: rainbow 2s ease infinite;
+}
+
+/* BlurFade entrance (magic-ui). */
+@keyframes blur-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+.blur-fade {
+  animation: blur-fade-in 0.7s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
+}
