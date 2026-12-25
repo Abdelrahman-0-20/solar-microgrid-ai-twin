@@ -10,6 +10,7 @@ import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import {
   connectWs,
   fetchEvents,
+  fetchForecast,
   simulatePause,
   simulateStart,
   simulateStep,
@@ -40,6 +41,7 @@ export function Dashboard() {
   const [points, setPoints] = useState<ChartPoint[]>([]);
   const [running, setRunning] = useState(false);
   const [activeAttacks, setActiveAttacks] = useState<string[]>([]);
+  const [forecast, setForecast] = useState<import("@/lib/api").Forecast | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -63,7 +65,11 @@ export function Dashboard() {
       apply({ state: msg.state, events: msg.events, running: true }),
     );
     fetchEvents().then((evts) => mounted.current && setEvents(evts.slice(-MAX_EVENTS))).catch(() => {});
+    const poll = setInterval(() => {
+      fetchForecast().then((fc) => mounted.current && fc && setForecast(fc)).catch(() => {});
+    }, 5000);
     return () => {
+      clearInterval(poll);
       mounted.current = false;
       disconnect();
     };
@@ -138,7 +144,7 @@ export function Dashboard() {
             <SingleLineDiagram state={state} />
           </Panel>
           <Panel title="Live state" delay={0.3}>
-            <StateChart points={points} />
+            <StateChart points={points} forecast={forecast} />
           </Panel>
         </div>
 

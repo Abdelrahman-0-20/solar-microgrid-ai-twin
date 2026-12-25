@@ -13,6 +13,7 @@ ROUNDTRIP_EFFICIENCY = 0.9
 class TimestepState(BaseModel):
     t_s: float
     pv_kw: float
+    load_kw: float
     battery_kw: float  # positive = charging
     soc_pct: float
     voltages_pu: Dict[str, float]
@@ -58,6 +59,7 @@ class SimulationEngine:
             return TimestepState(
                 t_s=self.t_s,
                 pv_kw=pv_kw,
+                load_kw=load_kw,
                 battery_kw=self.dispatch_kw,
                 soc_pct=self.soc_pct,
                 voltages_pu={},
@@ -72,6 +74,7 @@ class SimulationEngine:
         return TimestepState(
             t_s=self.t_s,
             pv_kw=pv_kw,
+            load_kw=load_kw,
             battery_kw=self.dispatch_kw,
             soc_pct=self.soc_pct,
             voltages_pu={n: float(v) for n, v in zip(bus_names, self.net.res_bus["vm_pu"].astype(float))},

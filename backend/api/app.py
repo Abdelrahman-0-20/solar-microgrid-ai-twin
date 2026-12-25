@@ -4,6 +4,7 @@ import socket
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.ai.forecaster import Forecast, Forecaster
 from backend.api.schemas import AttackStatusResponse, SecurityEvent, StepResponse, TimestepState
 from backend.engine.engine import SimulationEngine
 from backend.grid.network import GridConfig, build_network
@@ -46,6 +47,9 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
     app.state.latest: TimestepState | None = None
     app.state.step_events: list[SecurityEvent] = []
     app.state.events: list[SecurityEvent] = []
+    app.state.history: list = []
+    app.state.forecaster: Forecaster | None = None
+    app.state._forecaster_len = -1
     app.state.subscribers: set[WebSocket] = set()
     app.state.running = False
     app.state.task: asyncio.Task | None = None
@@ -74,6 +78,8 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
         app.state.events = app.state.events[-500:]
         app.state.step_events = events
         app.state.latest = state
+        app.state.history.append(state)
+        app.state.history = app.state.history[-2016:]
         return StepResponse(state=state, events=events, running=app.state.running)
 
     async def _broadcast(resp: StepResponse) -> None:
@@ -94,6 +100,19 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
         if app.state.latest is None:
             raise HTTPException(status_code=404, detail="no state yet; step first")
         return StepResponse(state=app.state.latest, events=[], running=app.state.running)
+
+    @app.get("/forecast", response_model=Forecast)
+    async def get_forecast():
+        from backend.ai.features import MAX_LAG
+
+        history = app.state.history
+        if len(history) < MAX_LAG + 12 + 24:
+            raise HTTPException(status_code=404, detail="insufficient history for forecast")
+        if app.state.forecaster is None or app.state._forecaster_len != len(history):
+            app.state.forecaster = Forecaster()
+            app.state.forecaster.fit(history)
+            app.state._forecaster_len = len(history)
+        return app.state.forecaster.predict(history)
 
     @app.get("/events", response_model=list[SecurityEvent])
     async def get_events():

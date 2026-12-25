@@ -24,6 +24,17 @@ export interface StepResponse {
   running: boolean;
 }
 
+export interface Forecast {
+  horizon_steps: number;
+  pv_kw: number[];
+  load_kw: number[];
+  trained_on_steps: number;
+  mae_pv_kw: number;
+  mae_load_kw: number;
+  pv_baseline_mae_kw: number;
+  load_baseline_mae_kw: number;
+}
+
 export interface AttackStatusResponse {
   active: string[];
 }
@@ -58,6 +69,11 @@ export async function fetchState(): Promise<StepResponse | null> {
 export async function fetchEvents(): Promise<SecurityEvent[]> {
   const res = await fetch(`${BASE}/events`);
   return (await res.json()) as SecurityEvent[];
+}
+export async function fetchForecast(): Promise<Forecast | null> {
+  const res = await fetch(`${BASE}/forecast`);
+  if (!res.ok) return null;
+  return (await res.json()) as Forecast;
 }
 export async function startAttack(attack: string): Promise<AttackStatusResponse> {
   return (await post(`/attack/start?attack=${encodeURIComponent(attack)}`)) as AttackStatusResponse;
