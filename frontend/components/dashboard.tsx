@@ -69,14 +69,13 @@ export function Dashboard() {
     };
   }, [apply]);
 
-  const guard = async (fn: () => Promise<StepResponse | { active: string[] }>, after?: (r: any) => void) => {
+  const guard = async (fn: () => Promise<StepResponse | { active: string[] }>) => {
     setPending(true);
     setError(null);
     try {
       const res = await fn();
       if ("active" in res) setActiveAttacks(res.active);
-      else apply(res as StepResponse);
-      after?.(res);
+      else apply(res);
     } catch (e) {
       setError(e instanceof Error ? e.message : "request failed");
     } finally {

@@ -2,6 +2,7 @@ import asyncio
 import socket
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.schemas import AttackStatusResponse, SecurityEvent, StepResponse, TimestepState
 from backend.engine.engine import SimulationEngine
@@ -27,6 +28,12 @@ ATTACK_FACTORIES = {
 
 def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
     app = FastAPI(title="Microgrid Digital Twin")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
     app.state.step_interval_s = step_interval_s
     app.state.sim_dt = sim_dt
     app.state.config = GridConfig()
