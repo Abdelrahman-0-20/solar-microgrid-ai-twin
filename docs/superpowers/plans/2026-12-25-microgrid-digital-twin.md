@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Python pinned to 3.11 or 3.12 via `.python-version` + venv; do not use system 3.14 for backend code.
+- Python pinned via `.python-version` (3.14 verified by Task 1 de-risk: pandapower 3.5.6 runs on 3.14; backend uses system python, no venv required).
 - All backend tests run with `pytest` from repo root and must pass before commit.
 - Frontend must pass `npm run build` with no TypeScript errors before commit.
 - Simulation timestep default 1 s simulation-time per step (`dt=1.0`); solver status is never swallowed.
