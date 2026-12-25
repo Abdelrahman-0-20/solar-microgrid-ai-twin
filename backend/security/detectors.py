@@ -12,6 +12,7 @@ class SecurityEvent(BaseModel):
     severity: str
     physical_value: float
     observed_value: float
+    source: str = "rule"  # "rule" | "ml" — which detector fired
 
 
 class Detector:
@@ -75,3 +76,11 @@ class Detector:
                 )
             )
         return events
+
+
+def run_detectors(detectors, physical: TimestepState, observed: dict | None) -> list[SecurityEvent]:
+    """Dispatcher: fan a step out to every enabled detector (rule + ML)."""
+    events: list[SecurityEvent] = []
+    for det in detectors:
+        events.extend(det.observe(physical, observed))
+    return events
