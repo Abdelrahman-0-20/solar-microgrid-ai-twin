@@ -1,5 +1,6 @@
 import asyncio
 import socket
+import threading
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,6 +13,15 @@ from backend.ot.client import ModbusTwinClient
 from backend.ot.server import ModbusTwinServer
 from backend.security.attacks import DosFloodAttack, MitmSpoofAttack, ReplayStaleAttack
 from backend.security.detectors import Detector
+
+
+ALLOWED_ORIGINS = frozenset({"http://localhost:3000"})
+
+
+def _ws_origin_allowed(origin: str | None) -> bool:
+    # Browsers always send Origin on WS upgrade; absent Origin models a
+    # non-browser local client (curl/websocat), out of the CSWSH threat.
+    return origin is None or origin in ALLOWED_ORIGINS
 
 
 def _free_port() -> int:
@@ -53,6 +63,7 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
     app.state.subscribers: set[WebSocket] = set()
     app.state.running = False
     app.state.task: asyncio.Task | None = None
+    app.state.step_lock = threading.Lock()  # cap concurrent solver steps
 
     def _read_observed():
         client = ModbusTwinClient(port=app.state.port)
@@ -93,7 +104,12 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
     async def _runner() -> None:
         while app.state.running:
             await asyncio.sleep(app.state.step_interval_s)
-            await _broadcast(_do_step())
+            if not app.state.step_lock.acquire(blocking=False):
+                continue
+            try:
+                await _broadcast(_do_step())
+            finally:
+                app.state.step_lock.release()
 
     @app.get("/state", response_model=StepResponse)
     async def get_state():
@@ -120,7 +136,12 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
 
     @app.post("/simulate/step", response_model=StepResponse)
     async def simulate_step():
-        resp = _do_step()
+        if not app.state.step_lock.acquire(blocking=False):
+            raise HTTPException(status_code=429, detail="simulation step already running")
+        try:
+            resp = _do_step()
+        finally:
+            app.state.step_lock.release()
         await _broadcast(resp)
         return resp
 
@@ -170,6 +191,9 @@ def create_app(step_interval_s: float = 1.0, sim_dt: float = 60.0) -> FastAPI:
 
     @app.websocket("/ws")
     async def websocket_endpoint(ws: WebSocket):
+        if not _ws_origin_allowed(ws.headers.get("origin")):
+            await ws.close(code=1008)
+            return
         await ws.accept()
         app.state.subscribers.add(ws)
         if app.state.latest is not None:

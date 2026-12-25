@@ -83,7 +83,9 @@ export function Dashboard() {
       if ("active" in res) setActiveAttacks(res.active);
       else apply(res);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "request failed");
+      // Generic UI text (no backend internals leak); details stay in the console.
+      console.error("dashboard request failed", e);
+      setError("Request failed — is the backend running on :8000?");
     } finally {
       setPending(false);
     }
