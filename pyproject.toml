@@ -1,0 +1,19 @@
+[project]
+name = "microgrid-digital-twin"
+version = "0.1.0"
+description = "Microgrid digital twin: pandapower simulation + OT security + AI layer"
+requires-python = ">=3.11"
+dependencies = [
+  "pandapower",
+  "pydantic",
+  "fastapi",
+  "pymodbus",
+  "scikit-learn",
+  "pandas",
+  "numpy",
+  "httpx",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["."]
