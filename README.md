@@ -1,16 +1,4 @@
-<div align="center">
-
 # Microgrid Digital Twin — Solar + OT Security
-
-**Data & AI Engineer | Energy systems, LLM tooling, sports analytics**
-
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square) ![pandapower](https://img.shields.io/badge/pandapower-3.5.6-orange?style=flat-square) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square) ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square)
-
-[Portfolio](https://portfolio-website-red-one-18.vercel.app) • [GitHub](https://github.com/Abdelrahman-0-20) • Cairo, Egypt
-
-</div>
-
----
 
 A runnable digital twin of a small LV microgrid (solar PV + battery storage + loads) built on **pandapower**, with a Modbus OT layer, a lab for OT attacks with invariant-based detection, and an AI layer (forecasting + anomaly detection) served through a live Magic UI dashboard.
 
@@ -76,13 +64,3 @@ npm run typecheck                # tsc --noEmit
 ## Known advisories (v0.1.0)
 
 Two PostCSS advisories (GHSA-qx2v-qp2m-jg93, GHSA-6g55-p6wh-862q / GHSA-fxqj-rqcc-2cmp) nested under `next` — build-time/dev-only impact (no remote input controls CSS output). Tracked for a Next upgrade; not blocking for the local-lab demo.
-
----
-
-<div align="center">
-
-**About the author:** Abdelrahman Shaban — Data & AI Engineer | Energy systems, LLM tooling, sports analytics
-
-[Portfolio](https://portfolio-website-red-one-18.vercel.app) • [GitHub](https://github.com/Abdelrahman-0-20) • Cairo, Egypt
-
-</div>
