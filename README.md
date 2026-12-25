@@ -28,6 +28,15 @@ npm run dev
 
 Then open http://localhost:3000, click **Run**, and try the attack toggles.
 
+Streamlit mirror (same backend, no build step):
+
+```powershell
+python -m pip install streamlit
+streamlit run streamlit_app.py
+```
+
+Then open http://localhost:8501. Controls, forecast, and event log ride the same FastAPI API; the history chart auto-refreshes every 2 s.
+
 ## Structure
 
 - `backend/grid` — pandapower network + PV/load profiles

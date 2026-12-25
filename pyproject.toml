@@ -12,6 +12,7 @@ dependencies = [
   "pandas",
   "numpy",
   "httpx",
+  "streamlit",
 ]
 
 [tool.pytest.ini_options]
